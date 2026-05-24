@@ -4,16 +4,7 @@ import React, { useState } from 'react';
 import { extractVariables } from '@/lib/prompt-utils';
 import { useToast } from '@/app/providers';
 
-interface Prompt {
-  id: number;
-  title: string;
-  content: string;
-  description: string | null;
-  isFavorite: boolean;
-  copyCount: number;
-  category: { id: number; name: string } | null;
-  tags: { tag: { name: string } }[];
-}
+import { Prompt } from '@/types';
 
 interface PromptCardProps {
   prompt: Prompt;

@@ -2,17 +2,7 @@
 
 import React, { useState } from 'react';
 import { useToast } from '@/app/providers';
-
-interface Category {
-  id: number;
-  name: string;
-  _count?: { prompts: number };
-}
-
-interface Tag {
-  id: number;
-  name: string;
-}
+import { Category, Tag } from '@/types';
 
 interface SidebarProps {
   activeCategory: string | null;

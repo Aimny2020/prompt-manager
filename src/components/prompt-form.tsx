@@ -3,19 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useToast } from '@/app/providers';
 
-interface Category {
-  id: number;
-  name: string;
-}
-
-interface Prompt {
-  id: number;
-  title: string;
-  content: string;
-  description: string | null;
-  categoryId: number | null;
-  tags: { tag: { name: string } }[];
-}
+import { Category, Prompt } from '@/types';
 
 interface PromptFormProps {
   prompt: Prompt | null; // Null means create new
