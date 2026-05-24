@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  lemon-prompt:
+    build: .
+    container_name: lemon-prompt
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:/app/prisma/dev.db
+      - ADMIN_PASSWORD=lemon
+      - JWT_SECRET=lemon-prompt-super-secret-key-at-least-32-chars-long
+    volumes:
+      - ./data:/app/prisma
+    restart: always
