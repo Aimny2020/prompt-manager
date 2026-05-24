@@ -1,0 +1,43 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  prompts   Prompt[]
+  createdAt DateTime @default(now())
+}
+
+model Tag {
+  id      Int         @id @default(autoincrement())
+  name    String      @unique
+  prompts PromptTag[]
+}
+
+model Prompt {
+  id          Int         @id @default(autoincrement())
+  title       String
+  content     String
+  description String?
+  isFavorite  Boolean     @default(false)
+  copyCount   Int         @default(0)
+  category    Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId  Int?
+  tags        PromptTag[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model PromptTag {
+  prompt   Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  promptId Int
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId    Int
+
+  @@id([promptId, tagId])
+}
