@@ -10,7 +10,7 @@ export async function PUT(request: NextRequest, { params }: Context) {
   try {
     const { id } = await params;
     const body = await request.json();
-    const { title, content, description, categoryId, tags = [], isFavorite } = body;
+    const { title, content, description, categoryId, categoryName, tags = [], isFavorite } = body;
 
     const promptId = parseInt(id);
 
@@ -19,7 +19,17 @@ export async function PUT(request: NextRequest, { params }: Context) {
     if (title !== undefined) updateData.title = title.trim();
     if (content !== undefined) updateData.content = content.trim();
     if (description !== undefined) updateData.description = description?.trim() || null;
-    if (categoryId !== undefined) updateData.categoryId = categoryId ? parseInt(categoryId) : null;
+    
+    let finalCategoryId = categoryId !== undefined ? (categoryId ? parseInt(categoryId) : null) : undefined;
+    if (categoryName?.trim()) {
+      const category = await db.category.upsert({
+        where: { name: categoryName.trim() },
+        update: {},
+        create: { name: categoryName.trim() },
+      });
+      finalCategoryId = category.id;
+    }
+    if (finalCategoryId !== undefined) updateData.categoryId = finalCategoryId;
     if (isFavorite !== undefined) updateData.isFavorite = isFavorite;
 
     // Validate if title and content are empty strings when provided

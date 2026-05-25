@@ -64,10 +64,20 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { title, content, description, categoryId, tags = [] } = body;
+    const { title, content, description, categoryId, categoryName, tags = [] } = body;
 
     if (!title?.trim() || !content?.trim()) {
       return NextResponse.json({ error: '标题与主要内容不能为空' }, { status: 400 });
+    }
+
+    let finalCategoryId = categoryId ? parseInt(categoryId) : null;
+    if (!finalCategoryId && categoryName?.trim()) {
+      const category = await db.category.upsert({
+        where: { name: categoryName.trim() },
+        update: {},
+        create: { name: categoryName.trim() },
+      });
+      finalCategoryId = category.id;
     }
 
     const cleanTags = parseTags(tags);
@@ -77,7 +87,7 @@ export async function POST(request: NextRequest) {
         title: title.trim(),
         content: content.trim(),
         description: description?.trim() || null,
-        categoryId: categoryId ? parseInt(categoryId) : null,
+        categoryId: finalCategoryId,
         tags: {
           create: await Promise.all(
             cleanTags.map(async (tagName) => {
