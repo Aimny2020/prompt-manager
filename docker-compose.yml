@@ -4,12 +4,13 @@ services:
   lemon-prompt:
     build: .
     container_name: lemon-prompt
+    user: "root"  # 👈 推荐：使用 root 运行容器，确保对宿主机挂载的 ./data 目录有完整的读写权限
     ports:
       - "3000:3000"
     environment:
-      - DATABASE_URL=file:/app/prisma/dev.db
+      - DATABASE_URL=file:/app/data/dev.db  # 👈 将数据库文件定位到专用的 /app/data 目录
       - ADMIN_PASSWORD=lemon
       - JWT_SECRET=lemon-prompt-super-secret-key-at-least-32-chars-long
     volumes:
-      - ./data:/app/prisma
+      - ./data:/app/data  # 👈 将宿主机的 ./data 挂载到容器的 /app/data，不干扰 /app/prisma 目录
     restart: always

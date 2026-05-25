@@ -1,26 +1,35 @@
+# ==========================================
 # Stage 1: Build dependency environment
-FROM node:20-alpine AS base
+# ==========================================
+FROM node:22-alpine AS base
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat
 COPY package.json package-lock.json ./
-ARG NPM_REGISTRY=https://mirrors.tuna.tsinghua.edu.cn/npm/
+
+ARG NPM_REGISTRY=https://registry.npmmirror.com/
 RUN npm config set registry ${NPM_REGISTRY} && npm ci
 
+# ==========================================
 # Stage 2: Build code
+# ==========================================
 FROM base AS builder
 WORKDIR /app
-COPY --from=base /app/node_modules ./node_modules
+
+# 1. 先把本地的东西全丢进去（包含我们第一步在本地下载好的 .prisma 引擎）
 COPY . .
 
-# Generate Prisma Client & Build Standalone Bundle
-ENV PRISMA_ENGINES_MIRROR=https://npmmirror.com/mirrors/prisma-engines
-ENV PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING=1
+# 2. 从上一阶段复制刚安装的其它 node_modules（这一步会覆盖普通包，但保留上面的 prisma 引擎）
+COPY --from=base /app/node_modules ./node_modules
+
+# 💡 彻底删掉 PRISMA_ENGINES_MIRROR，直接离线生成
 RUN npx prisma generate
 RUN npm run build
 
+# ==========================================
 # Stage 3: Runner
-FROM node:20-alpine AS runner
+# ==========================================
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -34,7 +43,6 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
-# Automatically leverage output traces to reduce image size
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
@@ -42,6 +50,4 @@ USER nextjs
 
 EXPOSE 3000
 
-ENV PRISMA_ENGINES_MIRROR=https://npmmirror.com/mirrors/prisma-engines
-ENV PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING=1
 CMD ["sh", "-c", "npx prisma db push && node server.js"]
