@@ -75,6 +75,15 @@ export async function PUT(request: NextRequest, { params }: Context) {
       }
     });
 
+    // Clean up orphaned tags that are no longer associated with any prompt
+    await db.tag.deleteMany({
+      where: {
+        prompts: {
+          none: {}
+        }
+      }
+    });
+
     return NextResponse.json(updatedPrompt);
   } catch (error) {
     return NextResponse.json({ error: '修改提示词失败' }, { status: 500 });
@@ -88,6 +97,15 @@ export async function DELETE(request: NextRequest, { params }: Context) {
     
     await db.prompt.delete({
       where: { id: promptId }
+    });
+
+    // Clean up orphaned tags that are no longer associated with any prompt
+    await db.tag.deleteMany({
+      where: {
+        prompts: {
+          none: {}
+        }
+      }
     });
     
     return NextResponse.json({ success: true });

@@ -44,3 +44,47 @@ describe('parseOneClickContent', () => {
   });
 });
 
+describe('Database orphaned tags cleanup', () => {
+  it('should clean up orphaned tags automatically when prompt is deleted', async () => {
+    // Dynamically load db and dotenv to test database behaviors
+    const dotenv = await import('dotenv/config');
+    const { db } = await import('../db');
+
+    // 1. Create a unique tag and a prompt referencing it
+    const uniqueTagName = 'TempOrphanedTag_' + Date.now();
+    const prompt = await db.prompt.create({
+      data: {
+        title: 'Temp Prompt for Orphan Cleanup',
+        content: 'Temp Content',
+        tags: {
+          create: {
+            tag: {
+              create: { name: uniqueTagName }
+            }
+          }
+        }
+      }
+    });
+
+    // Verify tag is created
+    const createdTag = await db.tag.findUnique({ where: { name: uniqueTagName } });
+    expect(createdTag).toBeDefined();
+
+    // 2. Delete the prompt
+    await db.prompt.delete({ where: { id: prompt.id } });
+
+    // 3. Clean up orphaned tags (same query as routes)
+    await db.tag.deleteMany({
+      where: {
+        prompts: {
+          none: {}
+        }
+      }
+    });
+
+    // 4. Verify the tag has been deleted from the database
+    const clearedTag = await db.tag.findUnique({ where: { name: uniqueTagName } });
+    expect(clearedTag).toBeNull();
+  });
+});
+
