@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { extractVariables } from '@/lib/prompt-utils';
+import { extractVariables, copyTextToClipboard } from '@/lib/prompt-utils';
 import { useToast } from '@/app/providers';
 
 interface CopyDialogProps {
@@ -45,15 +45,15 @@ export default function CopyDialog({ prompt, onClose, onCopied }: CopyDialogProp
   };
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(compiled);
+    const success = await copyTextToClipboard(compiled);
+    if (success) {
       toast('变量替换成功并复制！');
       
       // Update usage count
       await fetch(`/api/prompts/${prompt.id}/copy`, { method: 'POST' });
       onCopied();
       onClose();
-    } catch (err) {
+    } else {
       toast('复制到剪切板失败', 'error');
     }
   };

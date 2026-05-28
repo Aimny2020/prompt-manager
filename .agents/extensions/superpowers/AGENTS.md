@@ -1,1 +1,0 @@
-/Users/lemon/.my-agents/extensions/superpowers/CLAUDE.md

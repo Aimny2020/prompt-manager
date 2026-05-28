@@ -53,3 +53,43 @@ export function parseOneClickContent(text: string): ParsedPrompt {
   };
 }
 
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  // Try to use navigator.clipboard if available and context is secure
+  if (typeof window !== 'undefined' && window.navigator && window.navigator.clipboard) {
+    try {
+      await window.navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      console.warn('navigator.clipboard failed, attempting fallback:', err);
+    }
+  }
+
+  // Fallback to document.execCommand('copy')
+  try {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    
+    // Avoid scrolling to bottom in some browsers
+    textArea.style.top = '0';
+    textArea.style.left = '0';
+    textArea.style.position = 'fixed';
+    textArea.style.opacity = '0';
+    
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    const successful = document.execCommand('copy');
+    document.body.removeChild(textArea);
+    
+    if (successful) {
+      return true;
+    } else {
+      throw new Error('document.execCommand copy was unsuccessful');
+    }
+  } catch (err) {
+    console.error('Fallback copy method failed:', err);
+    return false;
+  }
+}
+

@@ -1,8 +1,12 @@
-version: '3.8'
-
 services:
   lemon-prompt:
-    build: .
+    build:
+      context: .
+      args:
+        - http_proxy=http://host.docker.internal:7890
+        - https_proxy=http://host.docker.internal:7890
+      extra_hosts:
+        - "host.docker.internal:host-gateway"
     container_name: lemon-prompt
     user: "root"  # 👈 推荐：使用 root 运行容器，确保对宿主机挂载的 ./data 目录有完整的读写权限
     ports:

@@ -15,12 +15,15 @@ export async function POST(request: NextRequest) {
     const token = await signJWT({ user: 'admin' });
     const response = NextResponse.json({ success: true });
     
+    // Check if the request is over HTTPS
+    const isHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+
     response.cookies.set({
       name: 'lemon_prompt_token',
       value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      secure: isHttps,
+      sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 7,
       path: '/',
     });

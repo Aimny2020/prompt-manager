@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/.idea
 /.pnp
 .pnp.*
 .yarn/*
@@ -43,3 +44,6 @@ next-env.d.ts
 # SQLite databases
 *.db
 *.db-journal
+
+
+/.agents

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { extractVariables } from '@/lib/prompt-utils';
+import { extractVariables, copyTextToClipboard } from '@/lib/prompt-utils';
 import { useToast } from '@/app/providers';
 
 import { Prompt } from '@/types';
@@ -33,8 +33,8 @@ export default function PromptCard({
       return;
     }
 
-    try {
-      await navigator.clipboard.writeText(prompt.content);
+    const success = await copyTextToClipboard(prompt.content);
+    if (success) {
       setCopied(true);
       toast('提示词已复制！');
       
@@ -42,7 +42,7 @@ export default function PromptCard({
       await fetch(`/api/prompts/${prompt.id}/copy`, { method: 'POST' });
       
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
+    } else {
       toast('复制失败', 'error');
     }
   };

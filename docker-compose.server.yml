@@ -1,0 +1,14 @@
+services:
+  lemon-prompt:
+    image: prompt-manager-lemon-prompt:latest
+    container_name: lemon-prompt
+    user: "root" # Ensure full read/write permissions to mounted database volume
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:/app/data/dev.db  # Persist database file in the /app/data volume mount
+      - ADMIN_PASSWORD=lemon               # Change this to a secure password on your server
+      - JWT_SECRET=lemon-prompt-super-secret-key-at-least-32-chars-long # Change this to a long secure secret
+    volumes:
+      - ./data:/app/data                   # Persist database file on your server host
+    restart: always
